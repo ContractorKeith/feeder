@@ -12,6 +12,8 @@ import (
 	"github.com/ContractorKeith/feeder/internal/summarizer"
 )
 
+const ExcerptChars = 600
+
 type Window struct {
 	From     time.Time `json:"from"`
 	To       time.Time `json:"to"`
@@ -295,8 +297,8 @@ func SelectDigest(items []storage.Item, feeds []storage.Feed, o DigestOptions) (
 			label = "short"
 		}
 		text := []rune(item.Content)
-		if len(text) > 600 {
-			text = append(text[:600], '…')
+		if len(text) > ExcerptChars {
+			text = append(text[:ExcerptChars], '…')
 		}
 		entries = append(entries, DigestEntry{ItemID: item.ID, Title: item.Title, URL: item.URL, FirstSeen: candidate.seen.UTC(), Text: string(text), TextKind: "excerpt", LimitedContent: label, Sources: []Source{source}})
 		if item.URL != "" {

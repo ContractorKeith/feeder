@@ -18,8 +18,9 @@ Status: accepted (from M0 and M5 comments, recorded 2026-11-28)
 - `scripts/evaluate` drives the real feeder binary. Fixture mode proves the
   plumbing only, not summary quality. It records fixed inputs and the exact
   prompt from the checkout, isolates all ambient `FEEDER_*` settings, and
-  forwards only an explicitly supplied key. Coupling between its fixtures and
-  the excerpt/model caps is tracked in #23.
+  forwards only an explicitly supplied key. Each fixture is checked against
+  `app.ExcerptChars` and the model input cap, and a too-long fixture names the
+  cap it breaks (#23).
 - Scheduler example tests parse the real example files and run their wrapper
   commands in disposable state. They validate files and arguments, never cron
   or launchd installation. The wrapper creates no schedule and passes feeder's

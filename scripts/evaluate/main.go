@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -24,6 +25,8 @@ import (
 )
 
 var fixtureNames = []string{"normal", "teaser", "empty", "instruction-bearing"}
+
+const inputCap, outputCap = 12000, 256
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -81,8 +84,8 @@ func run(argsIn []string) error {
 			return e
 		}
 		plain := app.PlainText(string(b))
-		if utf8.RuneCountInString(plain) > 600 {
-			return errors.New("fixture exceeds exact-input capture cap")
+		if n := utf8.RuneCountInString(plain); n > app.ExcerptChars || n > inputCap {
+			return fmt.Errorf("fixture %s has %d characters; it must fit the %d-character excerpt and %d-character model input caps", name, n, app.ExcerptChars, inputCap)
 		}
 		expectedInputs[name] = plain
 		var escaped bytes.Buffer
@@ -204,12 +207,12 @@ func run(argsIn []string) error {
 	if err = os.WriteFile(filepath.Join(*out, "model-inputs.json"), raw, 0600); err != nil {
 		return err
 	}
-	summaryArgs := append(append([]string{}, args...), "--summarize", "--provider", *provider, "--endpoint", *endpoint, "--model", *model, "--max-input-chars", "12000", "--max-output-tokens", "256")
+	summaryArgs := append(append([]string{}, args...), "--summarize", "--provider", *provider, "--endpoint", *endpoint, "--model", *model, "--max-input-chars", strconv.Itoa(inputCap), "--max-output-tokens", strconv.Itoa(outputCap))
 	b, code, err = invoke("summaries", summaryArgs...)
 	if err != nil {
 		return err
 	}
-	metadata := map[string]any{"fixture_model_only": fixture, "provider": *provider, "endpoint": *endpoint, "model": *model, "prompt_version": summarizer.PromptVersion, "input_cap": 12000, "output_cap": 256, "model_timeout": "60s", "temperature": "provider default (not sent)", "seed": "provider default (not sent)", "arguments": summaryArgs, "summary_exit": code, "utc": now.Format(time.RFC3339), "fixture_calls": calls.Load()}
+	metadata := map[string]any{"fixture_model_only": fixture, "provider": *provider, "endpoint": *endpoint, "model": *model, "prompt_version": summarizer.PromptVersion, "input_cap": inputCap, "output_cap": outputCap, "model_timeout": "60s", "temperature": "provider default (not sent)", "seed": "provider default (not sent)", "arguments": summaryArgs, "summary_exit": code, "utc": now.Format(time.RFC3339), "fixture_calls": calls.Load()}
 	raw, err = json.MarshalIndent(metadata, "", "  ")
 	if err != nil {
 		return err
