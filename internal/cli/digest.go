@@ -153,7 +153,6 @@ func problemLabel(p problem) string {
 	return fmt.Sprintf("feed %d", p.FeedID)
 }
 
-// Escape all Markdown syntax in feed text, including raw HTML and autolinks.
 func markdownText(s string) string {
 	var b strings.Builder
 	for _, r := range s {
@@ -165,11 +164,8 @@ func markdownText(s string) string {
 	return b.String()
 }
 
-// Entity-escape Markdown destination delimiters and ampersands so rendering
-// decodes to the original URL, including query strings containing entities.
 func markdownLink(label, raw string) string {
 	safe := strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", "\\", "&#92;", " ", "%20", "\"", "&quot;").Replace(raw)
-	// Stored links are HTTP(S); fail closed when rendering unexpected data.
 	u, err := url.Parse(raw)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
 		return markdownText(label) + " (link unavailable)"

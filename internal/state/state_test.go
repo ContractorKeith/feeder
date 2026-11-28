@@ -8,8 +8,6 @@ import (
 	"github.com/ContractorKeith/feeder/internal/state"
 )
 
-// Exercise replacement after the initial validation, so a path check alone
-// cannot satisfy the test: the actual open must inspect its own descriptor.
 func TestOpenRejectsAliasesAddedAfterValidation(t *testing.T) {
 	for _, kind := range []string{"symlink", "hardlink"} {
 		t.Run(kind, func(t *testing.T) {

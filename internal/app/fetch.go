@@ -64,7 +64,6 @@ func fetchOne(ctx context.Context, client *http.Client, timeout time.Duration, f
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	// Clone injected clients to enforce bounds without mutating shared transports.
 	bounded := *client
 	bounded.Timeout = timeout
 	bounded.Jar = nil
@@ -75,7 +74,6 @@ func fetchOne(ctx context.Context, client *http.Client, timeout time.Duration, f
 		if _, err := FeedURL(req.URL.String()); err != nil {
 			return errors.New("invalid redirect")
 		}
-		// No credentials or cookies, including headers added by an injected client.
 		req.Header.Del("Authorization")
 		req.Header.Del("Cookie")
 		if len(via) > 0 && (req.URL.Scheme != via[0].URL.Scheme || req.URL.Host != via[0].URL.Host) {
@@ -158,13 +156,9 @@ func fetchOne(ctx context.Context, client *http.Client, timeout time.Duration, f
 	return items, resp.Header.Get("ETag"), resp.Header.Get("Last-Modified"), false, nil
 }
 
-// gofeed stops at the feed's closing element. Check the entire bounded body so
-// a valid prefix cannot hide malformed trailing data or another document.
 func completeFeedDocument(body []byte) error {
 	d := xml.NewDecoder(bytes.NewReader(bytes.TrimPrefix(body, []byte{0xef, 0xbb, 0xbf})))
 	d.CharsetReader = charset.NewReaderLabel
-	// Strict XML tokenization rejects mismatched nesting instead of inserting
-	// synthetic closing tags; charset decoding and UTF-8 BOM support remain.
 	d.Strict = true
 	depth, roots := 0, 0
 	for {

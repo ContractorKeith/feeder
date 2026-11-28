@@ -1,4 +1,3 @@
-// Package state centralizes the Linux/macOS policy for app-owned state paths.
 package state
 
 import (
@@ -16,9 +15,6 @@ type Dir struct {
 	file *os.File
 }
 
-// Open pins a directory descriptor. Existing targets are checked before any
-// permission changes or creation of other state files. Home itself cannot be a
-// symlink; symlinks in its parent path are resolved as part of selecting home.
 func Open(home string, create bool) (*Dir, error) {
 	if create {
 		if err := os.MkdirAll(home, 0700); err != nil {
@@ -40,9 +36,6 @@ func Open(home string, create bool) (*Dir, error) {
 func (d *Dir) Close() error   { return d.file.Close() }
 func (d *Dir) Private() error { return d.file.Chmod(0700) }
 
-// OpenFile never follows the final name and inspects the opened inode, rather
-// than trusting a preceding path check. O_NONBLOCK avoids hanging on a FIFO.
-// No truncation or chmod is allowed until these checks have succeeded.
 func (d *Dir) OpenFile(name string, flags int) (*os.File, error) {
 	if filepath.Base(name) != name || name == "." || name == ".." || flags&(os.O_TRUNC|os.O_APPEND) != 0 {
 		return nil, errors.New("invalid state open")
@@ -63,8 +56,6 @@ func (d *Dir) OpenFile(name string, flags int) (*os.File, error) {
 	return f, nil
 }
 
-// Check also covers SQLite-owned sidecars before the driver is allowed to open
-// the database. These private paths must not alias files outside selected home.
 func (d *Dir) Check() error {
 	for _, name := range targets {
 		f, err := d.OpenFile(name, os.O_RDONLY)

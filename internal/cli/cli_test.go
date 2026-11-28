@@ -92,7 +92,6 @@ func TestInitReopenPermissionsAndMigration(t *testing.T) {
 	if data(t, r)["timezone"] != "America/New_York" {
 		t.Fatal(r)
 	}
-	// Reinitializing with an override leaves the saved timezone intact.
 	success(t, run(context.Background(), nil, "--home", h, "init", "--timezone", "UTC"))
 	r = run(context.Background(), nil, "--home", h, "config", "show", "--json")
 	if data(t, r)["timezone"] != "America/New_York" {
@@ -336,7 +335,6 @@ func TestStateAliasesAndSpecialFilesAreRejected(t *testing.T) {
 			t.Run(name+"_"+kind, func(t *testing.T) {
 				h := t.TempDir()
 				target := filepath.Join(t.TempDir(), "outside")
-				// Empty DB is significant: SQLite would initialize the outside file.
 				var original []byte
 				if name == "config.json" {
 					original = []byte("{}")
@@ -422,10 +420,8 @@ func TestJSONParseErrorsIgnoreFlagPosition(t *testing.T) {
 			}
 		}
 	}
-	// --json is a value of a known flag, or a positional after --, not intent.
 	for _, args := range [][]string{{"--home", "--json", "nonsense"}, {"nonsense", "--", "--json"}, {"config", "set", "model", "--", "--json", "extra"}, {"--bad", "--json=false"}, {"--json", "--bad", "--json=false"}, {"--bad", "--timezone", "--json"}} {
 		h := filepath.Join(t.TempDir(), "absent")
-		// Insert another home before args so no malformed command can use real state.
 		r := run(context.Background(), nil, append([]string{"--home", h}, args...)...)
 		if r.code != 2 || r.out != "" || r.err == "" {
 			t.Fatal(args, r)

@@ -50,7 +50,7 @@ func TestDigestDailyWeeklyFiltersAndOutput(t *testing.T) {
 	success(t, c.call("feeds", "add", server.URL+"/one", "--tag", "tech"))
 	success(t, c.call("feeds", "add", server.URL+"/two", "--tag", "go"))
 	c.now = time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC)
-	success(t, c.call("fetch")) // Successful empty fetch establishes baseline.
+	success(t, c.call("fetch"))
 	c.now = time.Date(2026, 11, 1, 5, 0, 0, 0, time.UTC)
 	body = rss(entry("one", "Older", "old content"))
 	success(t, c.call("fetch"))
@@ -159,7 +159,6 @@ func TestDigestBaselineRefreshAndDegraded(t *testing.T) {
 		t.Fatal("baseline bypassed window", r)
 	}
 	c.now = c.now.AddDate(0, 0, 1)
-	// First-seen today cannot enter yesterday even when publisher says otherwise.
 	body = rss(entry("base", "Baseline", "teaser") + `<item><guid>late</guid><title>Late</title><pubDate>Mon, 02 Nov 2026 10:00:00 GMT</pubDate></item>`)
 	r = c.call("digest", "--include-baseline", "--json")
 	success(t, r)
@@ -177,7 +176,6 @@ func TestDigestBaselineRefreshAndDegraded(t *testing.T) {
 	if r.code != 3 || len(e.Data.Entries) != 0 || e.Data.Coverage.Failed != 1 {
 		t.Fatal(r)
 	}
-	// Another active feed commits independently while HTTP failures persist.
 	success(t, c.call("feeds", "add", server.URL+"/ok"))
 	good := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, rss(entry("good", "Successful baseline", "provided text")))

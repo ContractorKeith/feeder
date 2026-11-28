@@ -1,4 +1,3 @@
-// Evaluation drives the real feeder executable; fixture mode proves plumbing only.
 package main
 
 import (
@@ -63,7 +62,6 @@ func run(argsIn []string) error {
 	if err := os.Mkdir(*out, 0700); err != nil {
 		return err
 	}
-	// Capture fixed inputs and exact prompt implementation from this checkout.
 	source, err := os.ReadFile("internal/summarizer/summarizer.go")
 	if err != nil {
 		return err
@@ -125,7 +123,6 @@ func run(argsIn []string) error {
 		*model = "fixture-harness-only"
 	}
 	home := filepath.Join(*out, "state")
-	// Isolate all ambient FEEDER settings; forward only an explicitly supplied key.
 	env := []string{}
 	for _, entry := range os.Environ() {
 		if !strings.HasPrefix(entry, "FEEDER_") {
@@ -190,7 +187,6 @@ func run(argsIn []string) error {
 	if len(excerpt.Data.Entries) != 4 {
 		return errors.New("expected four fixture entries")
 	}
-	// These short fixtures fit the 600-character excerpt and 12000-character model caps.
 	inputs := map[string]string{}
 	for _, entry := range excerpt.Data.Entries {
 		if expected, ok := expectedInputs[entry.Title]; !ok || expected != entry.Text {

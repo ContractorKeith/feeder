@@ -1,4 +1,3 @@
-// Package config owns non-secret settings and their validation.
 package config
 
 import (
@@ -26,7 +25,6 @@ func Defaults() Config {
 	return Config{"timezone": "UTC", "summarize": false, "provider": "ollama", "model": "", "endpoint": "", "api_key_file": "", "limit": 20, "max_input_chars": 12000, "max_output_tokens": 256, "feed_timeout": "30s", "model_timeout": "1m0s", "lock_timeout": "10s"}
 }
 
-// Set parses one setting without including untrusted values in errors.
 func (c Config) Set(key, value string) error {
 	invalid := func() error { return fmt.Errorf("invalid setting %s (see config help)", key) }
 	switch key {
@@ -175,7 +173,6 @@ func (c Config) Effective(getenv func(string) string, overrides map[string]strin
 			return nil, err
 		}
 	}
-	// OpenAI must never inherit Ollama's default destination.
 	if out["provider"] == "openai" && out["endpoint"] == "" {
 		return nil, errors.New("openai requires an explicit endpoint")
 	}
@@ -208,7 +205,6 @@ func Home(explicit string, getenv func(string) string) (string, error) {
 	return filepath.Join(h, ".local", "share", "feeder"), nil
 }
 
-// MachineTimezone never persists a fixed-offset abbreviation.
 func MachineTimezone(getenv func(string) string) (string, bool) {
 	candidates := []string{strings.TrimPrefix(getenv("TZ"), ":")}
 	if path, err := filepath.EvalSymlinks("/etc/localtime"); err == nil {
@@ -230,7 +226,6 @@ func MachineTimezone(getenv func(string) string) (string, bool) {
 	return "UTC", true
 }
 
-// Save atomically replaces only the settings file, retaining mode 0600.
 func Save(home string, c Config) error {
 	b, err := json.MarshalIndent(c, "", "  ")
 	if err != nil {
@@ -241,8 +236,6 @@ func Save(home string, c Config) error {
 		return err
 	}
 	defer dir.Close()
-	// An unpredictable, exclusive descriptor-relative file cannot be redirected
-	// through an attacker-prepared temp symlink or hardlink.
 	name := ".config-" + rand.Text()
 	f, err := dir.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {

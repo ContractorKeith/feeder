@@ -12,7 +12,6 @@ import (
 	"github.com/ContractorKeith/feeder/internal/summarizer"
 )
 
-// Window is a half-open interval of instants derived from local calendar dates.
 type Window struct {
 	From     time.Time `json:"from"`
 	To       time.Time `json:"to"`
@@ -106,8 +105,6 @@ func validateFilters(feeds []storage.Feed, o DigestOptions) error {
 	return nil
 }
 
-// GenerateDigest holds one command lock, calling fetch directly rather than
-// recursively acquiring the lock through Collection.Fetch.
 func (c Collection) GenerateDigest(o DigestOptions) (Digest, error) {
 	result := Digest{Window: o.Window, Entries: []DigestEntry{}, ContentScope: "Feed-provided content only; linked full articles are not fetched or verified."}
 	settings, err := Read(c.Home, c.Dependencies, c.Overrides)
@@ -128,7 +125,6 @@ func (c Collection) GenerateDigest(o DigestOptions) (Digest, error) {
 	if o.Tags, err = Tags(o.Tags); err != nil {
 		return result, err
 	}
-	// Validate IDs against committed state before any lock/state file is created.
 	feeds, err := c.List(true)
 	if err != nil {
 		return result, err
@@ -142,7 +138,6 @@ func (c Collection) GenerateDigest(o DigestOptions) (Digest, error) {
 		return result, err
 	}
 	defer release()
-	// Recheck IDs under the lock before opening a writable store/migrating it.
 	readDB, err := storage.OpenRead(c.Context, c.Home)
 	if err == nil {
 		feeds, err = storage.List(c.Context, readDB, true)
@@ -229,8 +224,6 @@ func (c Collection) GenerateDigest(o DigestOptions) (Digest, error) {
 	return result, nil
 }
 
-// SelectDigest filters before grouping and limiting. Timestamps are parsed:
-// RFC3339Nano strings do not have chronological lexical ordering.
 func SelectDigest(items []storage.Item, feeds []storage.Feed, o DigestOptions) ([]DigestEntry, error) {
 	byID := map[int64]storage.Feed{}
 	for _, f := range feeds {

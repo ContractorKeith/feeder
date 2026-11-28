@@ -7,7 +7,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// degraded is emitted already; Execute only returns its exit status.
 type degraded struct{}
 
 func (degraded) Error() string { return "partial feed failure" }

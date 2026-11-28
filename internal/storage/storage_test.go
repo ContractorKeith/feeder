@@ -120,7 +120,6 @@ func TestM2MigrationCachePurgeAndLedgerValidation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Reconstruct the exact prior schema, preserving its subscriptions and items.
 	if _, err = db.Exec("DROP TABLE summaries; DELETE FROM schema_migrations WHERE version=3; PRAGMA user_version=2"); err != nil {
 		t.Fatal(err)
 	}

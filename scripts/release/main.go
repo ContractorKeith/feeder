@@ -1,4 +1,3 @@
-// Release tooling uses only the standard library; run from the repository root.
 package main
 
 import (
@@ -62,7 +61,6 @@ func run() error {
 	}
 }
 
-// Refuse any existing output, including a source/state directory or symlink.
 func newOutput(dir string) error {
 	if !filepath.IsAbs(dir) {
 		return errors.New("output must be absolute")
@@ -246,7 +244,6 @@ func validateArchive(path string) error {
 	if _, e = tr.Next(); e != io.EOF {
 		return errors.New("extra archive members")
 	}
-	// Drain gzip to verify its trailer checksum as well as the tar stream.
 	if _, e = io.Copy(io.Discard, gz); e != nil {
 		return e
 	}
@@ -278,7 +275,6 @@ func formula(w io.Writer, dir, v string) error {
 	return nil
 }
 
-// Verify actual embedded Go settings and metadata without executing foreign code.
 func validateBuild(path, version, target string) error {
 	f, err := os.Open(path)
 	if err != nil {
