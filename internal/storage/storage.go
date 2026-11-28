@@ -18,6 +18,8 @@ import (
 
 var ErrBusy = errors.New("writer busy; retry or increase --lock-timeout")
 
+var ErrNoSubscriptions = fmt.Errorf("schema 1 database has no subscriptions: %w", os.ErrNotExist)
+
 func Lock(ctx context.Context, home string, wait time.Duration) (func() error, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -177,6 +179,9 @@ func OpenRead(ctx context.Context, home string) (*sql.DB, error) {
 		} else {
 			err = validateSchema(ctx, db, version)
 		}
+	}
+	if err == nil && version == 1 {
+		err = ErrNoSubscriptions
 	}
 	if err != nil {
 		db.Close()

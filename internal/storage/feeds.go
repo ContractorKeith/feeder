@@ -94,13 +94,6 @@ type Item struct {
 
 func List(ctx context.Context, db *sql.DB, all bool) ([]Feed, error) {
 	feeds := []Feed{}
-	var version int
-	if err := db.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version); err != nil {
-		return nil, err
-	}
-	if version == 1 {
-		return feeds, nil
-	}
 	rows, err := db.QueryContext(ctx, `SELECT id,url,title,active,initialized,etag,modified,last_attempt,last_success,last_error FROM subscriptions WHERE active=1 OR ? ORDER BY id`, all)
 	if err != nil {
 		return nil, err
