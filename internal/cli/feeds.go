@@ -15,6 +15,7 @@ type commandIO struct {
 	resolve   func() (string, error)
 	overrides func(*cobra.Command) map[string]string
 	emit      func(any, []string) error
+	degrade   func()
 }
 
 func (c commandIO) collection(cmd *cobra.Command) (app.Collection, error) {

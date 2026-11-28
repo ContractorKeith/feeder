@@ -14,5 +14,6 @@ Status: accepted (from issue #10 and M1 comments, recorded 2026-11-28)
   recovered so the error is reported as a JSON envelope (#10). A `--json` that is
   the value of a known flag, or a positional after `--`, is not intent. The
   current hand-written scanner is tracked for replacement in #22.
-- A partial fetch failure prints its results and then exits degraded. The
-  sentinel error that carries that status is tracked for replacement in #18.
+- A partial fetch or digest failure prints its results, marks the run degraded
+  through `commandIO.degrade`, and returns no error. `Execute` maps a degraded
+  run with no error to exit 3, so an output failure still exits 1 (#18).

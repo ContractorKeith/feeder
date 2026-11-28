@@ -139,7 +139,7 @@ func digestCommand(c commandIO, asJSON *bool) *cobra.Command {
 			}
 		}
 		if status == "degraded" {
-			return degraded{}
+			c.degrade()
 		}
 		return nil
 	}
