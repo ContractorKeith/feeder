@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"strconv"
 	"strings"
 
 	"github.com/ContractorKeith/feeder/internal/app"
@@ -241,46 +240,29 @@ func (w *helpWriter) Write(b []byte) (int, error) {
 }
 
 func jsonIntent(root *cobra.Command, args []string) bool {
-	var lookup func(*cobra.Command, string) *pflag.Flag
-	lookup = func(cmd *cobra.Command, name string) *pflag.Flag {
-		if f := cmd.Flags().Lookup(name); f != nil {
-			return f
-		}
-		if f := cmd.PersistentFlags().Lookup(name); f != nil {
-			return f
+	fs := pflag.NewFlagSet("intent", pflag.ContinueOnError)
+	fs.ParseErrorsWhitelist.UnknownFlags = true
+	fs.SetOutput(io.Discard)
+	var add func(*cobra.Command)
+	add = func(cmd *cobra.Command) {
+		for _, set := range []*pflag.FlagSet{cmd.PersistentFlags(), cmd.LocalFlags()} {
+			set.VisitAll(func(f *pflag.Flag) {
+				if fs.Lookup(f.Name) != nil {
+					return
+				}
+				if f.NoOptDefVal != "" {
+					fs.Bool(f.Name, false, "")
+				} else {
+					fs.String(f.Name, "", "")
+				}
+			})
 		}
 		for _, child := range cmd.Commands() {
-			if f := lookup(child, name); f != nil {
-				return f
-			}
-		}
-		return nil
-	}
-	enabled := false
-	for i := 0; i < len(args); i++ {
-		token := args[i]
-		if token == "--" {
-			break
-		}
-		if !strings.HasPrefix(token, "--") {
-			continue
-		}
-		name, value, attached := strings.Cut(strings.TrimPrefix(token, "--"), "=")
-		flag := lookup(root, name)
-		if flag == nil {
-			continue
-		}
-		if name == "json" {
-			if !attached {
-				enabled = true
-			} else if v, err := strconv.ParseBool(value); err == nil {
-				enabled = v
-			}
-			continue
-		}
-		if !attached && flag.NoOptDefVal == "" {
-			i++
+			add(child)
 		}
 	}
+	add(root)
+	_ = fs.Parse(args)
+	enabled, _ := fs.GetBool("json")
 	return enabled
 }
