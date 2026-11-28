@@ -161,7 +161,6 @@ func TestSummaryProtocolSelectionAndInvalidation(t *testing.T) {
 			if calls != 2 {
 				t.Fatal(calls)
 			}
-			// A trailing slash normalizes to the same request destination.
 			success(t, invoke(append(args, "--endpoint", model.URL+"/base/")))
 			if calls != 2 {
 				t.Fatal("normalized endpoint should reuse", calls)
@@ -285,7 +284,6 @@ func TestSummaryDurableCapsEndpointCacheAndCallLimit(t *testing.T) {
 			t.Fatal("not durable", calls)
 		}
 	}
-	// Filtering excludes all entries before any model call.
 	success(t, c.call(append(args, "--tag", "unmatched")...))
 	if calls != 5 {
 		t.Fatal(calls)

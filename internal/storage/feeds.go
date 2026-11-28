@@ -29,7 +29,6 @@ func versionAfterInit(v int) int {
 	return v
 }
 
-// Check both migration ledger and owned DDL; never repair a damaged schema.
 func validateSchema(ctx context.Context, q queryer, version int) error {
 	var integrity string
 	if err := q.QueryRowContext(ctx, "PRAGMA quick_check").Scan(&integrity); err != nil || integrity != "ok" {
@@ -95,7 +94,6 @@ type Item struct {
 
 func List(ctx context.Context, db *sql.DB, all bool) ([]Feed, error) {
 	feeds := []Feed{}
-	// M0 has no subscriptions yet; read commands do not migrate.
 	var version int
 	if err := db.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version); err != nil {
 		return nil, err
@@ -155,7 +153,6 @@ func setTags(ctx context.Context, tx *sql.Tx, id int64, tags []string) error {
 	return nil
 }
 
-// Register preserves identity/history and merges tags on repeated imports/adds.
 func Register(ctx context.Context, db *sql.DB, feeds []Feed) ([]int64, error) {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -220,7 +217,6 @@ func Change(ctx context.Context, db *sql.DB, id int64, action string, tags []str
 	return count, tx.Commit()
 }
 
-// CommitFetch holds no transaction while fetching; items and validators commit together.
 func CommitFetch(ctx context.Context, db *sql.DB, f Feed, items []Item, now time.Time, etag, modified string, unchanged bool) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -251,7 +247,6 @@ func FailedFetch(ctx context.Context, db *sql.DB, id int64, now time.Time, messa
 	return err
 }
 
-// Items exposes stored source records to digest selection without leaking SQL.
 func Items(ctx context.Context, db *sql.DB) ([]Item, error) {
 	rows, err := db.QueryContext(ctx, "SELECT id,feed_id,item_key,title,url,content,content_hash,first_seen,published,baseline FROM items ORDER BY id")
 	if err != nil {

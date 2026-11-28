@@ -1,4 +1,3 @@
-// Package storage owns SQLite schema and migrations. Callers hold the writer lock.
 package storage
 
 import (
@@ -19,7 +18,6 @@ import (
 
 var ErrBusy = errors.New("writer busy; retry or increase --lock-timeout")
 
-// Lock creates private state and holds an OS advisory lock until release.
 func Lock(ctx context.Context, home string, wait time.Duration) (func() error, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -69,7 +67,6 @@ func Lock(ctx context.Context, home string, wait time.Duration) (func() error, e
 	}
 }
 
-// Open migrates transactionally and refuses to overwrite a newer or corrupt DB.
 func Open(ctx context.Context, home string, now time.Time) (*sql.DB, error) {
 	path := filepath.Join(home, "feeder.db")
 	dir, err := state.Open(home, false)
@@ -156,7 +153,6 @@ PRAGMA user_version = 1;`, now.UTC().Format(time.RFC3339Nano))
 	return db, nil
 }
 
-// OpenRead checks committed schema without taking the writer lock or migrating.
 func OpenRead(ctx context.Context, home string) (*sql.DB, error) {
 	dir, err := state.Open(home, false)
 	if err != nil {
@@ -189,7 +185,6 @@ func OpenRead(ctx context.Context, home string) (*sql.DB, error) {
 	return db, nil
 }
 
-// Keep corruption recovery explicit; SQLite source data is never disposable.
 func databaseError(err error) error {
 	var dbErr *sqlite.Error
 	if errors.As(err, &dbErr) {

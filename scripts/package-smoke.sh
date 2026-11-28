@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Bash 3.2; run from repo root. Validate every archive, execute only native asset.
 set -eu
 if [ "$#" -ne 2 ]; then
   echo 'usage: bash scripts/package-smoke.sh /absolute/artifacts vX.Y.Z[-rc.N]' >&2

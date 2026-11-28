@@ -12,6 +12,7 @@ M0–M5 and the MLX compatibility follow-up are merged. v0.1.0 release gates pas
 ## Pointers
 - docs/PLAN.md — milestone dependency ledger.
 - docs/features/digest/SPEC.md — authoritative product and CLI contract.
+- docs/adr/ — architecture decision records (decisions that used to live in comments).
 - CONTEXT.md — glossary; docs/features/digest/grill.md — approved interview decisions.
 - Central worklog: ../worklog/projects/feeder.md.
 
@@ -22,6 +23,7 @@ M0–M5 and the MLX compatibility follow-up are merged. v0.1.0 release gates pas
 - First-seen time is immutable; baseline starts at the first successful fetch, even after failed subscription fetches.
 - Always fetch before digest. Validate invocation before network or state changes.
 - Secrets never appear in flags, logs, or JSON. Model output and feed HTML are untrusted text.
+- No code comments: decisions go in docs/adr, workarounds get an issue. `go run ./scripts/commentlint` (in accept.sh) ratchets against scripts/commentlint/baseline.txt; `/delete-comment` skill repeats the audit.
 - Commit as ContractorKeith only, conventional type prefix, no AI attribution.
 
 ## Tracking

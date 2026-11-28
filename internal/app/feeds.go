@@ -13,7 +13,6 @@ import (
 	"github.com/ContractorKeith/feeder/internal/storage"
 )
 
-// withStore validates settings before acquiring the command's bounded writer lock.
 func withStore(ctx context.Context, home string, d Dependencies, overrides map[string]string, write bool, fn func(*sql.DB) error) error {
 	c, err := Read(home, d, overrides)
 	if err != nil {
@@ -56,7 +55,6 @@ func Tags(tags []string) ([]string, error) {
 	return result, nil
 }
 
-// Collection owns subscription operations and their state/lock lifecycle.
 type Collection struct {
 	Context      context.Context
 	Home         string

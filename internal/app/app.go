@@ -1,4 +1,3 @@
-// Package app orchestrates state operations without CLI output or SQL.
 package app
 
 import (
@@ -14,7 +13,6 @@ import (
 	"github.com/ContractorKeith/feeder/internal/storage"
 )
 
-// Dependencies supplies clocks, HTTP transport, stdin and environment for commands.
 type Dependencies struct {
 	Stdin  io.Reader
 	Now    func() time.Time
@@ -59,10 +57,7 @@ func Read(home string, d Dependencies, overrides map[string]string) (config.Conf
 	return effective, nil
 }
 
-// Write validates before creating state, then reloads under the cross-process
-// lock so competing config updates cannot overwrite one another.
 func Write(ctx context.Context, home string, d Dependencies, overrides map[string]string, key, value string, init bool) (config.Config, []string, error) {
-	// Validate the prospective saved settings before Lock can create a home.
 	candidate, err := config.Load(home)
 	if err != nil {
 		return nil, nil, Invalid(err)
@@ -93,7 +88,6 @@ func Write(ctx context.Context, home string, d Dependencies, overrides map[strin
 	if init {
 		if _, err := os.Stat(filepath.Join(home, "config.json")); errors.Is(err, os.ErrNotExist) {
 			zone, fallback := config.MachineTimezone(d.Getenv)
-			// Persist the effective initialization timezone, without saving other overrides.
 			if d.Getenv("FEEDER_TIMEZONE") != "" {
 				zone = d.Getenv("FEEDER_TIMEZONE")
 				fallback = false

@@ -1,4 +1,3 @@
-// Package output validates destinations and atomically publishes complete files.
 package output
 
 import (
@@ -58,7 +57,6 @@ func (d *destination) close() {
 }
 func sameFile(a, b unix.Stat_t) bool { return a.Dev == b.Dev && a.Ino == b.Ino }
 
-// check resolves only names relative to the selected directory descriptors.
 func (d *destination) check() error {
 	var target unix.Stat_t
 	err := unix.Fstatat(int(d.dir.Fd()), d.name, &target, unix.AT_SYMLINK_NOFOLLOW)
@@ -99,8 +97,6 @@ func (d *destination) check() error {
 	return nil
 }
 
-// Validate checks a destination without creating files; Write selects and checks
-// its own pinned directory before performing any output operations.
 func Validate(home, path string, force bool) error {
 	if path == "-" {
 		return nil
@@ -116,7 +112,6 @@ func Write(home, path string, force bool, data []byte) error {
 	return write(home, path, force, data, nil)
 }
 
-// afterSelect is a deterministic test seam after pinning and before creation.
 func write(home, path string, force bool, data []byte, afterSelect func() error) error {
 	d, err := selectDestination(home, path, force)
 	if err != nil {
@@ -153,6 +148,5 @@ func write(home, path string, force bool, data []byte, afterSelect func() error)
 	if force {
 		return unix.Renameat(dirFD, temp, dirFD, d.name)
 	}
-	// Link publishes without replacing a destination created since validation.
 	return unix.Linkat(dirFD, temp, dirFD, d.name, 0)
 }

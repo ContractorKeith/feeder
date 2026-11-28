@@ -11,7 +11,6 @@ import (
 	"golang.org/x/net/html"
 )
 
-// FeedURL normalizes subscription identity without stripping meaningful queries.
 func FeedURL(raw string) (string, error) {
 	u, err := url.Parse(raw)
 	if err != nil || u == nil || u.Hostname() == "" || u.User != nil || u.Opaque != "" || (u.Scheme != "http" && u.Scheme != "https") {

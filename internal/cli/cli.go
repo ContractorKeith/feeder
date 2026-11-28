@@ -1,4 +1,3 @@
-// Package cli parses commands and owns stdout, stderr, JSON and exit status.
 package cli
 
 import (
@@ -31,7 +30,6 @@ type envelope struct {
 	Errors        []problem `json:"errors"`
 }
 
-// Execute constructs a fresh command for each invocation, including tests.
 func Execute(ctx context.Context, args []string, out, stderr io.Writer, deps app.Dependencies, version string) int {
 	d := deps.WithDefaults()
 	var home, lockTimeout, timezone string
@@ -47,8 +45,6 @@ Exit codes: 0 success (including empty), 1 fatal local/runtime/output failure,
 130 interrupted. Output failure outranks degraded status.
 Primary data goes to stdout or --output; human diagnostics go to stderr.`
 	root.SetOut(out)
-	// Cobra's help callback cannot return errors. Retain write failures so
-	// both --help and the help command report a fatal output failure.
 	var helpErr error
 	defaultHelp := root.HelpFunc()
 	root.SetHelpFunc(func(cmd *cobra.Command, args []string) {
@@ -175,7 +171,6 @@ Set endpoint/model before enabling those settings. Overrides are never saved.`}
 	cio := commandIO{ctx, d, resolve, overrides, emit}
 	root.AddCommand(feedCommands(cio), fetchCommand(cio, &asJSON), digestCommand(cio, &asJSON))
 	root.AddCommand(opmlCommands(cio)...)
-	// Mark parse/argument errors as usage errors; command bodies retain runtime errors.
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return app.Invalid(errors.New("invalid flags; see --help")) })
 	for _, c := range []*cobra.Command{initCmd, show, set, versionCmd, completion} {
 		check := c.Args
@@ -244,9 +239,6 @@ func (w *helpWriter) Write(b []byte) (int, error) {
 	return n, err
 }
 
-// jsonIntent recovers output intent when Cobra stops at an earlier bad token.
-// Known value-taking flags consume their next token, even when it is --json;
-// an option terminator ends scanning. Unknown flags cannot consume known flags.
 func jsonIntent(root *cobra.Command, args []string) bool {
 	var lookup func(*cobra.Command, string) *pflag.Flag
 	lookup = func(cmd *cobra.Command, name string) *pflag.Flag {

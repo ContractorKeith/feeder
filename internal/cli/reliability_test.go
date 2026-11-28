@@ -23,7 +23,6 @@ import (
 	"github.com/ContractorKeith/feeder/internal/summarizer"
 )
 
-// Run real writers, synchronizing on HTTP arrival after lock acquisition.
 func TestCompiledFetchDigestOverlapAndInterrupt(t *testing.T) {
 	bin := filepath.Join(t.TempDir(), "feeder")
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
@@ -50,7 +49,6 @@ func TestCompiledFetchDigestOverlapAndInterrupt(t *testing.T) {
 			}))
 			defer server.Close()
 			defer unblock()
-			// Each child has a deadline, bounded pipe cleanup, and no ambient settings.
 			start := func(args ...string) (*exec.Cmd, *bytes.Buffer, *bytes.Buffer, <-chan struct{}, *error) {
 				t.Helper()
 				childCtx, stop := context.WithTimeout(context.Background(), 15*time.Second)
@@ -141,7 +139,6 @@ func assertProblemJSON(t *testing.T, out, diag, code string) {
 	}
 }
 
-// Failed refreshes must retain both source identity and a previously good summary.
 func TestFailedRefreshPreservesSourceAndSummary(t *testing.T) {
 	for _, mode := range []string{"malformed", "truncated", "oversized"} {
 		t.Run(mode, func(t *testing.T) {
@@ -236,8 +233,6 @@ func TestFailedModelPreservesPriorCache(t *testing.T) {
 	}
 }
 
-// Parse the actual examples and execute their wrapper commands in disposable state.
-// This validates files/arguments, not cron or launchd service installation.
 func testScheduleExamples(t *testing.T, bin string) {
 	t.Helper()
 	root := t.TempDir()
