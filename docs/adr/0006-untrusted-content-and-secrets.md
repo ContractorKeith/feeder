@@ -31,5 +31,6 @@ Models and secrets:
 - Redirects are rejected so credentials never leave the configured origin.
 - The OpenAI provider never inherits Ollama's default endpoint.
 - OpenAI-compatible local servers such as MLX may run without a key (PR #17).
-- `PromptVersion` is part of the summary cache key. Bumping it by hand when the
-  prompt changes is tracked in #21.
+- `PromptVersion` is part of the summary cache key. It is a hash of the system
+  prompt and the user-message quoting, so editing either invalidates cached
+  summaries with no manual bump (#21).

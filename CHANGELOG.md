@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Summary prompt version is now derived from the prompt text; cached summaries from 0.1.0 are regenerated once.
+
 ## 0.1.0 — 2026-11-03
 
 - RSS/Atom subscriptions, tags, OPML import/export and retained history in SQLite.
