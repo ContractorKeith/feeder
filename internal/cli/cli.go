@@ -168,7 +168,8 @@ Set endpoint/model before enabling those settings. Overrides are never saved.`}
 		}
 	}}
 	root.AddCommand(initCmd, configCmd, versionCmd, completion)
-	cio := commandIO{ctx, d, resolve, overrides, emit}
+	degraded := false
+	cio := commandIO{ctx, d, resolve, overrides, emit, func() { degraded = true }}
 	root.AddCommand(feedCommands(cio), fetchCommand(cio, &asJSON), digestCommand(cio, &asJSON))
 	root.AddCommand(opmlCommands(cio)...)
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return app.Invalid(errors.New("invalid flags; see --help")) })
@@ -194,11 +195,11 @@ Set endpoint/model before enabling those settings. Overrides are never saved.`}
 	if helpErr != nil {
 		err = helpErr
 	}
+	if err == nil && degraded {
+		return 3
+	}
 	if err == nil {
 		return 0
-	}
-	if _, ok := err.(degraded); ok {
-		return 3
 	}
 	code, kind, message := 1, "runtime", "local operation failed: "+err.Error()
 	var invalid *app.ValidationError

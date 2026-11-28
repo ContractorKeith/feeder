@@ -7,9 +7,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-type degraded struct{}
-
-func (degraded) Error() string { return "partial feed failure" }
 func fetchCommand(c commandIO, asJSON *bool) *cobra.Command {
 	return &cobra.Command{Use: "fetch", Short: "Collect active RSS/Atom feeds; initial successful fetch stores baseline", Example: "  feeder fetch --json", Args: usageArgs(cobra.NoArgs), RunE: func(cmd *cobra.Command, _ []string) error {
 		service, err := c.collection(cmd)
@@ -43,6 +40,7 @@ func fetchCommand(c commandIO, asJSON *bool) *cobra.Command {
 				}
 			}
 		}
-		return degraded{}
+		c.degrade()
+		return nil
 	}}
 }
