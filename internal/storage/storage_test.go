@@ -3,6 +3,8 @@ package storage_test
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -91,6 +93,9 @@ func TestM0MigratesWithoutResettingLedger(t *testing.T) {
 		t.Fatal(err)
 	}
 	db.Close()
+	if _, err = storage.OpenRead(context.Background(), h); !errors.Is(err, storage.ErrNoSubscriptions) || !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("schema 1 read should report no subscriptions", err)
+	}
 	db, err = storage.Open(context.Background(), h, time.Now())
 	if err != nil {
 		t.Fatal(err)

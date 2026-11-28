@@ -18,5 +18,6 @@ Status: accepted (from M0–M4 comments, recorded 2026-11-28)
 ## Consequences
 
 Migration tests rebuild the exact prior schema, with its subscriptions and
-items, before migrating forward. The inline version-1 special case in
-`storage.List` is tracked for cleanup in #19.
+items, before migrating forward. A schema 1 database predates subscriptions, so
+`OpenRead` reports `ErrNoSubscriptions` (which matches `os.ErrNotExist`) and
+read commands treat it like an absent database (#19).
