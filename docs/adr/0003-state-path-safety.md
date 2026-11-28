@@ -34,5 +34,6 @@ app does not open itself.
 ## Consequences
 
 `state_test.go` swaps a file after initial validation so a path check alone
-cannot pass: the real open must inspect its own descriptor. The test-only
-`afterSelect` hook in `output` is tracked for removal in #20.
+cannot pass: the real open must inspect its own descriptor.
+The output race tests call `selectDestination`, change the filesystem, then
+`publish`, so production code carries no test hook (#20).

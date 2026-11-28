@@ -109,20 +109,15 @@ func Validate(home, path string, force bool) error {
 	return nil
 }
 func Write(home, path string, force bool, data []byte) error {
-	return write(home, path, force, data, nil)
-}
-
-func write(home, path string, force bool, data []byte, afterSelect func() error) error {
 	d, err := selectDestination(home, path, force)
 	if err != nil {
 		return err
 	}
 	defer d.close()
-	if afterSelect != nil {
-		if err = afterSelect(); err != nil {
-			return err
-		}
-	}
+	return d.publish(data)
+}
+
+func (d *destination) publish(data []byte) error {
 	dirFD := int(d.dir.Fd())
 	temp := ".feeder-output-" + rand.Text()
 	fd, err := unix.Openat(dirFD, temp, unix.O_WRONLY|unix.O_CREAT|unix.O_EXCL|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0600)
@@ -145,7 +140,7 @@ func write(home, path string, force bool, data []byte, afterSelect func() error)
 	if err = d.check(); err != nil {
 		return err
 	}
-	if force {
+	if d.force {
 		return unix.Renameat(dirFD, temp, dirFD, d.name)
 	}
 	return unix.Linkat(dirFD, temp, dirFD, d.name, 0)

@@ -24,13 +24,18 @@ func TestWriteKeepsSelectedDirectoryWhenAliasChanges(t *testing.T) {
 			if err := os.Symlink(safe, alias); err != nil {
 				t.Fatal(err)
 			}
-			err := write(home, filepath.Join(alias, name), force, []byte("complete output"), func() error {
-				if err := os.Remove(alias); err != nil {
-					return err
-				}
-				return os.Symlink(home, alias)
-			})
+			d, err := selectDestination(home, filepath.Join(alias, name), force)
 			if err != nil {
+				t.Fatal(err)
+			}
+			defer d.close()
+			if err = os.Remove(alias); err != nil {
+				t.Fatal(err)
+			}
+			if err = os.Symlink(home, alias); err != nil {
+				t.Fatal(err)
+			}
+			if err = d.publish([]byte("complete output")); err != nil {
 				t.Fatal(err)
 			}
 			b, err := os.ReadFile(filepath.Join(safe, name))
@@ -71,10 +76,15 @@ func TestReservedStateNamesUseSelectedDirectoryIdentity(t *testing.T) {
 func TestNoOverwritePreservesFileCreatedAfterSelection(t *testing.T) {
 	dir, home := t.TempDir(), t.TempDir()
 	path := filepath.Join(dir, "sentinel.txt")
-	err := write(home, path, false, []byte("output"), func() error {
-		return os.WriteFile(path, []byte("disposable sentinel"), 0600)
-	})
-	if err == nil {
+	d, err := selectDestination(home, path, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.close()
+	if err = os.WriteFile(path, []byte("disposable sentinel"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err = d.publish([]byte("output")); err == nil {
 		t.Fatal("replaced newly created output")
 	}
 	b, err := os.ReadFile(path)
